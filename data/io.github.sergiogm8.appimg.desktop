@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=AppImg
+GenericName=AppImage installer
+GenericName[es]=Instalador de AppImages
+Comment=Add AppImages to your menu and desktop
+Comment[es]=Añade AppImages al menú y al escritorio
+Exec=appimg %f
+Icon=io.github.sergiogm8.appimg
+Categories=System;PackageManager;
+MimeType=application/vnd.appimage;application/x-iso9660-appimage;
+StartupNotify=true
