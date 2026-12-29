@@ -165,6 +165,29 @@ class GuiTest(Base):
         w.go_home()
         self.assertEqual(w.rows.count(), 1)
 
+    def test_long_list_scrolls_without_growing_window(self):
+        from PySide6.QtWidgets import QApplication
+        from appimg.gui import Window
+        qt = QApplication.instance() or QApplication([])
+        for i in range(20):
+            self.install(desktop=DESKTOP.replace("Name[es]=Demostración", f"Name[es]=App {i:02}"))
+            # Cada una con su propio identificador, como aplicaciones distintas.
+            entry = self.entries / "demo.desktop"
+            entry.write_text(entry.read_text().replace("Id=demo.desktop", f"Id=demo{i}.desktop"))
+            entry.rename(self.entries / f"demo{i}.desktop")
+        w = Window()
+        size = w.size()
+        w.show()
+        qt.processEvents()
+        self.addCleanup(w.close)
+        self.assertEqual(w.rows.count(), 20)
+        self.assertEqual(w.size(), size)
+        self.assertGreater(w.scroll.verticalScrollBar().maximum(), 0)
+        self.assertEqual(w.scroll.horizontalScrollBar().maximum(), 0)
+        self.assertTrue(w.rect().contains(w.slot.geometry()))
+        if os.environ.get("APPIMG_SHOT"):
+            w.grab().save(os.environ["APPIMG_SHOT"])
+
 
 if __name__ == "__main__":
     unittest.main()

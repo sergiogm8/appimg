@@ -15,6 +15,16 @@ BIN=$HOME/.local/bin/appimg
 ENTRY=$DATA/applications/$ID.desktop
 ICON=$DATA/icons/hicolor/scalable/apps/$ID.svg
 
+# Mismo criterio que la ventana: español si el sistema lo está, si no inglés.
+case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    es*) LANGUAGE_ES=1 ;;
+    *) LANGUAGE_ES= ;;
+esac
+
+say() {  # say "español" "english"
+    if [ -n "$LANGUAGE_ES" ]; then echo "$1"; else echo "$2"; fi
+}
+
 refresh() {
     if command -v update-desktop-database >/dev/null; then
         update-desktop-database -q "$DATA/applications" || true
@@ -25,15 +35,16 @@ if [ "${1:-}" = --uninstall ]; then
     rm -rf "$LIB"
     rm -f "$BIN" "$ENTRY" "$ICON"
     refresh
-    echo "AppImg desinstalado. Las aplicaciones que integraste siguen funcionando."
+    say "AppImg desinstalado. Las aplicaciones que integraste siguen funcionando." \
+        "AppImg uninstalled. The applications you added keep working."
     exit 0
 fi
 
 missing=
 /usr/bin/python3 -c 'import PySide6.QtWidgets' 2>/dev/null || missing="PySide6"
-command -v unsquashfs >/dev/null || missing="$missing squashfs-tools"
+command -v unsquashfs >/dev/null || missing="${missing:+$missing, }squashfs-tools"
 if [ -n "$missing" ]; then
-    echo "Falta / Missing: $missing" >&2
+    say "Falta: $missing. Instálalo con:" "Missing: $missing. Install it with:" >&2
     echo "  Fedora:  sudo dnf install python3-pyside6 squashfs-tools" >&2
     echo "  Debian:  sudo apt install python3-pyside6.qtwidgets squashfs-tools" >&2
     echo "  Arch:    sudo pacman -S pyside6 squashfs-tools" >&2
@@ -60,7 +71,8 @@ LAUNCHER
 chmod 755 "$BIN"
 sed "s|^Exec=.*|Exec=\"$BIN\" %f|" "$SRC/data/$ID.desktop" > "$ENTRY"
 refresh
-echo "AppImg instalado. Búscalo en el menú de aplicaciones."
+say "AppImg instalado. Búscalo en el menú de aplicaciones." \
+    "AppImg installed. Find it in the applications menu."
 }
 
 main "$@"
